@@ -16,21 +16,23 @@ class GitHubIssues
         $repo = (string) config('github.repository');
         $appId = (string) config('github.app_id');
         $installationId = (string) config('github.installation_id');
-        $keyPath = (string) config('github.private_key_path');
 
         if (! preg_match('/\A[A-Za-z0-9-]+\z/', $owner)
             || ! preg_match('/\A[A-Za-z0-9_.-]+\z/', $repo)
             || in_array($repo, ['.', '..'], true)
             || ! ctype_digit($appId)
-            || ! ctype_digit($installationId)
-            || ! is_file($keyPath)
-            || ! is_readable($keyPath)) {
+            || ! ctype_digit($installationId)) {
             Log::warning('GitHub App configuration is missing or invalid.');
 
             return null;
         }
 
-        $pem = @file_get_contents($keyPath);
+        $pem = (string) config('github.private_key');
+        if ($pem === '') {
+            $keyPath = (string) config('github.private_key_path');
+            $pem = is_file($keyPath) && is_readable($keyPath) ? @file_get_contents($keyPath) : false;
+        }
+
         $key = $pem === false ? false : openssl_pkey_get_private($pem);
         $now = time();
         $claims = $this->base64Url('{"alg":"RS256","typ":"JWT"}').'.'

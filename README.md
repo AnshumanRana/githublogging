@@ -52,3 +52,12 @@ Open <http://127.0.0.1:8000/>.
 php artisan config:clear
 composer test
 ```
+
+## Deploy to Vercel
+
+1. In the Vercel project settings, set the root directory to the directory containing `composer.json` and `vercel.json`. Select the **Other** framework preset and disable any custom build or output directory overrides. The checked-in configuration routes requests through the community PHP 8.4 function. Its build installs Composer dependencies. [Vercel community runtimes](https://vercel.com/docs/functions/runtimes)
+2. Enable [Vercel Deployment Protection](https://vercel.com/docs/deployment-protection) on every deployment that receives GitHub credentials. Use a protected preview if your plan does not cover the production URL. The form lets anyone who can reach it submit issues.
+3. In **Settings → Environment Variables**, add `APP_KEY`, `APP_URL`, `GITHUB_OWNER`, `GITHUB_REPOSITORY`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, and `GITHUB_PRIVATE_KEY` in the protected environment. Generate a fresh app key locally with `php artisan key:generate --show`. Set `APP_URL` to your deployed HTTPS URL. Paste the entire multiline PEM including its BEGIN and END lines into `GITHUB_PRIVATE_KEY` as a sensitive variable. A local PEM path cannot be read by Vercel.
+4. Redeploy and open `/`. The browser should show the form. Follow the live success test above once access is protected and credentials are configured. GitHub diagnostics appear in the Vercel function logs.
+
+Vercel uses encrypted cookie sessions so form results can survive a redirect across function instances. Use short descriptions when testing failed submissions, since browsers limit the amount of draft text the session cookie can preserve.

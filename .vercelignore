@@ -1,0 +1,11 @@
+.env
+.env.*
+*.pem
+*.key
+/vendor
+/tests
+/.phpunit.cache
+/bootstrap/cache/*.php
+/storage/logs/*.log
+/storage/framework/sessions/*
+/storage/framework/views/*
